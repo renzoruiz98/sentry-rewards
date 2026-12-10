@@ -1,7 +1,7 @@
 {
   "name": "sentry-rewards-off-chain",
   "version": "0.0.0",
-  "description": "Off-chain GiftCard + contracts-library Settings bindings for sentry-rewards \u2014 importable as a library",
+  "description": "Off-chain bindings for sentry-rewards reward campaigns (MeshJS + contracts-library)",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",

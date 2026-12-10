@@ -1,10 +1,11 @@
-# CI con seguridad primero: secretos -> dependencias -> build -> tests (devnet obligatorio).
+# Secrets scan, dependency audit, build and tests with a required devnet e2e.
 name: ci
 
 on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
