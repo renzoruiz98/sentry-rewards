@@ -25,8 +25,8 @@ off-chain/.env
 Thumbs.db
 
 # --- hardening ---
-# Cualquier archivo de entorno con secretos. El .env raíz (solo URLs, sin
-# secretos) se commitea a propósito, igual que los .env.example.
+# Any env file may hold secrets. The root .env (URLs only, no secrets) and
+# the .env.example files are committed on purpose.
 **/.env.*
 !**/.env.example
 off-chain/.env
