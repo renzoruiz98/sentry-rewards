@@ -15,6 +15,11 @@ import {
   waitForTx,
   waitUntil,
 } from "./node.js";
+import { mkdirSync, writeFileSync } from "node:fs";
+
+import { resolveScriptHash } from "@meshsdk/core";
+import { vestingScript } from "@contracts-library/meshjs";
+
 import { chainTime, launchSettings, type ProtocolParams } from "./settings.js";
 
 // Command line for operators and sponsors. Run through the off-chain Justfile.
@@ -27,6 +32,7 @@ import { chainTime, launchSettings, type ProtocolParams } from "./settings.js";
 //   close <campaignId>
 //   rewards            list this wallet's allocations
 //   claim              claim everything vested for this wallet
+//   deploy             preprod: Settings + demo campaign, writes ../deployments/<network>.json
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -199,6 +205,98 @@ async function rewards(claimAll: boolean): Promise<void> {
   }
 }
 
+/**
+ * Deploy to a public testnet: launch Settings (unless settings.json exists),
+ * create a demo campaign and allocate to the deployer, then write every
+ * address, policy id and transaction to ../deployments/<network>.json.
+ */
+async function deploy(): Promise<void> {
+  const env = requireEnv();
+  if (env.network === "mainnet") throw new Error("deploy is for testnets only");
+  if (env.provider.kind !== "blockfrost") {
+    throw new Error("deploy targets a public network: unset INDEXER_URL and set DEMETER_API_KEY");
+  }
+  let settingsTx: string | null = null;
+  if (loadDeployment() === null) {
+    const { wallet, provider } = await createWalletFromEnv(env);
+    const address = await wallet.getChangeAddress();
+    const { built, deployment } = await launchSettings({
+      provider,
+      wallet,
+      network: await resolveNetwork(env, provider),
+      applyDelay: 10 * MINUTE,
+      params: { paused: false, feeBps: 100, feeAddress: address, minClaimWindowMs: 30 * DAY },
+    });
+    settingsTx = await submit(built);
+    await waitForTx(provider, settingsTx, address);
+    saveDeployment(deployment);
+    console.log(`Settings launched: ${settingsTx}`);
+  }
+
+  const { contract, settings, provider, wallet } = await connect();
+  const address = await wallet.getChangeAddress();
+  const { params } = await settings.read();
+  const now = await chainTime(provider);
+  const terms = {
+    sponsor: keyCredential(address),
+    rewardUnit: "lovelace",
+    startTime: now + 5 * MINUTE,
+    endTime: now + 5 * MINUTE + 7 * DAY,
+    recoveryTime: now + 5 * MINUTE + 7 * DAY + params.minClaimWindowMs,
+    maxAllocation: 20_000_000n,
+  };
+  const created = await contract.create(terms, 100_000_000n);
+  const createTx = await submit(created.built);
+  await waitForTx(provider, createTx, address);
+  console.log(`Campaign ${created.campaignId} created: ${createTx}`);
+
+  const campaign = await contract.findCampaign(created.campaignId);
+  if (!campaign) throw new Error("Campaign not indexed yet; run deploy again later");
+  const allocateTx = await submit(
+    await contract.allocate({
+      campaign,
+      allocations: [{ beneficiary: terms.sponsor, amount: 10_000_000n }],
+      feeBps: params.feeBps,
+      feeAddress: params.feeAddress,
+      now: await chainTime(provider),
+    }),
+  );
+  await waitForTx(provider, allocateTx, address);
+  console.log(`Demo allocation: ${allocateTx}`);
+
+  const vesting = vestingScript();
+  const record = {
+    network: env.network,
+    deployedAt: new Date().toISOString(),
+    deployer: address,
+    settings: {
+      ...settings.ref,
+      ...loadDeployment(),
+      params,
+      launchTx: settingsTx,
+    },
+    campaign: {
+      scriptHash: contract.policyId,
+      policyId: contract.policyId,
+      address: contract.address,
+    },
+    vesting: {
+      scriptHash: resolveScriptHash(vesting.code, vesting.version),
+      address: contract.vestingAddress,
+    },
+    demo: {
+      campaignId: created.campaignId,
+      nftUnit: contract.policyId + created.campaignId,
+      createTx,
+      allocateTx,
+    },
+  };
+  mkdirSync("../deployments", { recursive: true });
+  const path = `../deployments/${env.network}.json`;
+  writeFileSync(path, `${JSON.stringify(record, null, 2)}\n`);
+  console.log(`Wrote ${path}`);
+}
+
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
   switch (command) {
@@ -226,6 +324,8 @@ async function main(): Promise<void> {
       return rewards(false);
     case "claim":
       return rewards(true);
+    case "deploy":
+      return deploy();
     default:
       throw new Error(`Unknown command "${command}"`);
   }

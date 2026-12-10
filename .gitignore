@@ -40,3 +40,6 @@ settings.json.bak
 on-chain/plutus.json
 blueprint/plutus.json
 on-chain/aiken.lock
+
+# Settings deployment used by the CLI; the committed record is deployments/<network>.json
+off-chain/settings.json
