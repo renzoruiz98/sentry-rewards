@@ -35,3 +35,8 @@ frontend/.env
 *.mnemonic
 settings.json.bak
 .yaci-devnet.log
+
+# Build artifacts of the on-chain component
+on-chain/plutus.json
+blueprint/plutus.json
+on-chain/aiken.lock
