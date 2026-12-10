@@ -1,0 +1,19 @@
+# Frontend (Vite + React): CIP-30 wallet UI for reward campaigns
+# Reads ../deployments/<network>.json and a provider key from .env.local.
+
+_install:
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then if [ -f package-lock.json ]; then npm ci --no-fund --no-audit --loglevel=error; else npm install --no-fund --no-audit --loglevel=error; fi; fi
+
+build: _install
+    @npm run --silent build
+
+# Type check only; the UI has no unit tests of its own (logic lives in off-chain).
+test: _install
+    @npm run --silent typecheck
+
+dev: _install
+    @if [ ! -f .env.local ]; then echo "frontend/.env.local missing: copy .env.example and set a provider key"; exit 1; fi
+    @npm run --silent dev
+
+clean:
+    rm -rf dist node_modules
