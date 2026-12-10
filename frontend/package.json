@@ -1,0 +1,35 @@
+{
+  "name": "sentry-rewards-frontend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@contracts-library/meshjs": "^0.2.0",
+    "@meshsdk/core": "^2.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sentry-rewards-off-chain": "file:../off-chain"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2",
+    "vite-plugin-node-polyfills": "^0.28.0"
+  },
+  "overrides": {
+    "@connectrpc/connect-node": {
+      "undici": "6.29.2"
+    }
+  }
+}
