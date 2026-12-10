@@ -11,6 +11,8 @@ sentry-rewards/
 ├── on-chain/                   # Aiken
 ├── off-chain/                  # MeshJS (TypeScript)
 ├── devnet/                     # Yaci DevKit (TypeScript)
+├── frontend/                   # Vite + React dApp (CIP-30 wallets)
+├── deployments/                # Addresses and policy ids per network
 ├── blueprint/                  # CIP-57 Plutus blueprint (drop or build plutus.json here)
 ├── spec/                       # Protocol specification (plain Markdown)
 └── README.md
@@ -47,6 +49,17 @@ The `off-chain/` directory contains the transaction building and submission logi
 just build-off-chain
 just test-off-chain
 ```
+
+## Frontend
+
+The dApp reads `deployments/<network>.json` and talks to the chain through Blockfrost or Demeter. Sponsors create campaigns, allocate rewards and close them; participants see their vesting schedule and claim. It works with any CIP-30 wallet set to preprod.
+
+```bash
+cp frontend/.env.example frontend/.env.local   # set VITE_BLOCKFROST_PROJECT_ID or VITE_DEMETER_API_KEY
+just frontend                                   # http://localhost:5173
+```
+
+Vite inlines `VITE_*` variables into the bundle, so the key is visible to anyone who loads the page. Use a separate preprod key with a low quota.
 
 ## contracts-library (beta)
 
