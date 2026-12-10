@@ -17,7 +17,7 @@
 #`--no-fund --no-audit --loglevel=error` trims npm's noise when it does run.
 # Delete node_modules (or `just clean`) to force a fresh install.
 _install:
-    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then npm install --no-fund --no-audit --loglevel=error; fi
+    @if [ ! -d node_modules ] || [ package.json -nt node_modules ]; then if [ -f package-lock.json ]; then npm ci --no-fund --no-audit --loglevel=error; else npm install --no-fund --no-audit --loglevel=error; fi; fi
 
 # Build the importable library into dist/ (JS + type declarations).
 build: _install

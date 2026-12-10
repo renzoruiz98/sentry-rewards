@@ -1,0 +1,9 @@
+#!/bin/sh
+# Bloquea commits con secretos. Activar una vez: git config core.hooksPath .githooks
+set -e
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "✗ gitleaks no está instalado (brew install gitleaks, o el binario de github.com/gitleaks/gitleaks/releases)."
+  echo "  Sin gitleaks no se commitea: es la primera barrera contra filtrar una mnemonic o una API key."
+  exit 1
+fi
+gitleaks git --staged --config .gitleaks.toml --redact --no-banner

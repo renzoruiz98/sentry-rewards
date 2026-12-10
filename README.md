@@ -78,3 +78,13 @@ The active network is controlled by a single variable — `CARDANO_NETWORK` in [
 CARDANO_NETWORK=preview
 ```
 To target a different network, edit that one line to `preview`, `preprod`, or `mainnet` and re-run your component's `just` task. Public networks also require a [Demeter](https://demeter.run) API key for that network (`DEMETER_API_KEY`) — set it alongside `CARDANO_NETWORK` in `.env`.
+
+## Security
+
+See [SECURITY.md](SECURITY.md). After cloning, enable the secret-scanning pre-commit hook once (needs [gitleaks](https://github.com/gitleaks/gitleaks) 8.19 or later):
+
+```bash
+git config core.hooksPath .githooks
+```
+
+Secrets (wallet mnemonic, provider API key) go only in `off-chain/.env.local`, which is gitignored. The root `.env` is committed and must never hold a secret. CI runs with `CARDANO_INIT_REQUIRE_DEVNET=1`, so devnet end-to-end tests fail instead of skipping.
