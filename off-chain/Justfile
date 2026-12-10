@@ -64,6 +64,10 @@ rewards: _install
 claim: _install
     npx tsx src/cli.ts claim
 
+# Address and balance of the wallet in .env.local.
+wallet: _install
+    npx tsx src/cli.ts wallet
+
 # Deploy to preprod and write ../deployments/preprod.json.
 deploy: _install
     npx tsx src/cli.ts deploy

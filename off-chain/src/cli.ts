@@ -32,6 +32,7 @@ import { chainTime, launchSettings, type ProtocolParams } from "./settings.js";
 //   close <campaignId>
 //   rewards            list this wallet's allocations
 //   claim              claim everything vested for this wallet
+//   wallet             address and balance of the configured wallet
 //   deploy             preprod: Settings + demo campaign, writes ../deployments/<network>.json
 
 const MINUTE = 60_000;
@@ -205,6 +206,18 @@ async function rewards(claimAll: boolean): Promise<void> {
   }
 }
 
+async function showWallet(): Promise<void> {
+  const { wallet, provider } = await createWalletFromEnv(requireEnv());
+  const address = await wallet.getChangeAddress();
+  const utxos = await provider.fetchAddressUTxOs(address);
+  const lovelace = utxos.reduce(
+    (sum, u) => sum + BigInt(u.output.amount.find((a) => a.unit === "lovelace")?.quantity ?? "0"),
+    0n,
+  );
+  console.log(address);
+  console.log(`${Number(lovelace) / 1e6} ada in ${utxos.length} UTxOs`);
+}
+
 /**
  * Deploy to a public testnet: launch Settings (unless settings.json exists),
  * create a demo campaign and allocate to the deployer, then write every
@@ -326,6 +339,8 @@ async function main(): Promise<void> {
       return rewards(true);
     case "deploy":
       return deploy();
+    case "wallet":
+      return showWallet();
     default:
       throw new Error(`Unknown command "${command}"`);
   }
