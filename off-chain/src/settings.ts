@@ -48,6 +48,13 @@ import { type CampaignProvider, findSettingsUtxo, type SettingsRef } from "./cam
 export const PROPOSE_TTL_MS = 180_000;
 
 /**
+ * Ada on the Settings UTxO. Propose and apply keep its value unchanged, so it
+ * must cover the min-UTxO of a datum holding both a current and a pending
+ * value, each with a fee address.
+ */
+export const SETTINGS_LOVELACE = 3_000_000n;
+
+/**
  * The chain's "now": the latest block's time (POSIX ms). Validity ranges built
  * from it never start ahead of the slot the node checks them against, as the
  * local clock can while the next block is pending.
@@ -262,6 +269,7 @@ export async function launchSettings(
     },
     applyAuth: { kind: "key", hash: authKeyHash },
     networkId: networkConfig(input.network).networkId === 1 ? 1 : 0,
+    minUtxoLovelace: SETTINGS_LOVELACE,
   });
   const built = await builder.build(parts, { payer: input.wallet });
   return { built, deployment };
