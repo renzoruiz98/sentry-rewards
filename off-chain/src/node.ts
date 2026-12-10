@@ -292,8 +292,34 @@ export async function topupOnDevnet(
   ada: string,
 ): Promise<boolean> {
   if (provider instanceof YaciProvider) {
-    await provider.addressTopup(address, ada);
+    await faucetTopup(provider, address, ada);
     return true;
   }
   return false;
+}
+
+/**
+ * Yaci's faucet answers "Topup failed" (HTTP 500) while its own previous
+ * funding transaction is still unconfirmed, e.g. right after the devnet's
+ * readiness probe. Retry a bounded number of times, one block apart, and
+ * rethrow the last error if the faucet never recovers.
+ */
+export async function faucetTopup(
+  provider: YaciProvider,
+  address: string,
+  ada: string,
+  attempts = 15,
+  delayMs = 2_000,
+): Promise<void> {
+  let lastError: unknown;
+  for (let i = 0; i < attempts; i++) {
+    try {
+      await provider.addressTopup(address, ada);
+      return;
+    } catch (error) {
+      lastError = error;
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+  throw lastError;
 }
