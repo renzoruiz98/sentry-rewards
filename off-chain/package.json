@@ -1,7 +1,7 @@
 {
   "name": "sentry-rewards-off-chain",
   "version": "0.0.0",
-  "description": "Off-chain GiftCard + contracts-library Settings bindings for sentry-rewards — importable as a library",
+  "description": "Off-chain GiftCard + contracts-library Settings bindings for sentry-rewards \u2014 importable as a library",
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -43,5 +43,10 @@
     "tsx": "^4.0.0",
     "typescript": "^5.0.0",
     "vitest": "^2.0.0"
+  },
+  "overrides": {
+    "@connectrpc/connect-node": {
+      "undici": "6.29.2"
+    }
   }
 }

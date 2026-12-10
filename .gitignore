@@ -23,3 +23,15 @@ off-chain/.env
 # OS
 .DS_Store
 Thumbs.db
+
+# --- hardening ---
+# Cualquier archivo de entorno con secretos. El .env raíz (solo URLs, sin
+# secretos) se commitea a propósito, igual que los .env.example.
+**/.env.*
+!**/.env.example
+off-chain/.env
+frontend/.env
+*.skey
+*.mnemonic
+settings.json.bak
+.yaci-devnet.log

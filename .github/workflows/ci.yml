@@ -1,0 +1,62 @@
+# CI con seguridad primero: secretos -> dependencias -> build -> tests (devnet obligatorio).
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: gitleaks (full history)
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" \
+            ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --redact --verbose
+
+  build-test:
+    name: Build and test (devnet e2e required)
+    needs: secrets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARDANO_INIT_REQUIRE_DEVNET: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: off-chain/package-lock.json
+      - name: Install toolchain (exact versions)
+        run: npm install -g --no-fund @aiken-lang/aiken@1.1.24 rust-just@1.59.0 @bloxbean/yaci-devkit@0.12.0
+      - name: Install off-chain deps from lockfile
+        working-directory: off-chain
+        run: npm ci --no-fund
+      - name: Dependency audit (prod deps, high+)
+        working-directory: off-chain
+        run: npm audit --omit=dev --audit-level=high
+      - name: Aiken format check
+        working-directory: on-chain
+        run: aiken fmt --check
+      - name: Build
+        run: just build
+      - name: Test (on-chain, off-chain, devnet e2e)
+        run: just test

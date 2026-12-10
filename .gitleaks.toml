@@ -1,0 +1,26 @@
+# Reglas por defecto de gitleaks + reglas propias de Cardano.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "cardano-mnemonic-env"
+description = "Mnemonic (seed phrase) asignada en un archivo de entorno o config"
+regex = '''(?i)\b(?:MNEMONIC|SEED(?:_PHRASE)?)\s*[=:]\s*["']?([a-z]+(?:\s+[a-z]+){11,23})'''
+secretGroup = 1
+
+[[rules]]
+id = "blockfrost-project-id"
+description = "Blockfrost project id"
+regex = '''\b((?:mainnet|preprod|preview)[a-zA-Z0-9]{32})\b'''
+secretGroup = 1
+
+[[rules]]
+id = "provider-api-key-env"
+description = "API key de proveedor Cardano con valor (Demeter, Blockfrost, Koios, Maestro)"
+regex = '''(?i)\b(?:DEMETER|BLOCKFROST|KOIOS|MAESTRO)[A-Z_]*(?:KEY|TOKEN|PROJECT_ID)\s*[=:]\s*["']?([A-Za-z0-9_\-\.]{16,})'''
+secretGroup = 1
+
+[[rules]]
+id = "cardano-signing-key"
+description = "Clave de firma de Cardano (.skey / bech32 xprv / ed25519_sk)"
+regex = '''(?i)("type"\s*:\s*"\w*SigningKey\w*"|\b(?:xprv|ed25519e?_sk|acct_xsk|root_xsk)1[0-9a-z]{50,})'''
