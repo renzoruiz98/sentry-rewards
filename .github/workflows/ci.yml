@@ -53,15 +53,15 @@ jobs:
       - name: Install off-chain deps from lockfile
         working-directory: off-chain
         run: npm ci --no-fund
-      - name: Dependency audit (prod deps, high+)
+      - name: Dependency audit (all deps, high+)
         working-directory: off-chain
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --audit-level=high
       - name: Install frontend deps from lockfile
         working-directory: frontend
         run: npm ci --no-fund
-      - name: Frontend dependency audit (prod deps, high+)
+      - name: Frontend dependency audit (all deps, high+)
         working-directory: frontend
-        run: npm audit --omit=dev --audit-level=high
+        run: npm audit --audit-level=high
       - name: Aiken format check
         working-directory: on-chain
         run: aiken fmt --check
