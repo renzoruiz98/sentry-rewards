@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sentry Rewards</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Inter", "Helvetica Neue", Arial, sans-serif; color: #18202b; }
+  .slide {
+    width: 1280px; height: 720px; padding: 64px 80px; position: relative;
+    page-break-after: always; break-after: page; overflow: hidden; background: #fff;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .num { position: absolute; bottom: 32px; right: 80px; color: #8a94a3; font-size: 14px; }
+  .brand { position: absolute; bottom: 32px; left: 80px; color: #8a94a3; font-size: 14px; }
+  h1 { font-size: 64px; margin: 0 0 16px; letter-spacing: -1px; }
+  h2 { font-size: 40px; margin: 0 0 28px; letter-spacing: -0.5px; }
+  h3 { font-size: 22px; margin: 0 0 10px; }
+  p, li { font-size: 22px; line-height: 1.45; }
+  ul { padding-left: 24px; margin: 0; }
+  li { margin-bottom: 10px; }
+  .muted { color: #5b6573; }
+  .accent { color: #2f5bd3; }
+  .cover { background: #0f1b33; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+  .cover .muted { color: #b8c3d6; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
+  .cols3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+  .box { border: 1px solid #d8dee8; border-radius: 10px; padding: 22px 24px; }
+  .box p, .box li { font-size: 19px; }
+  .big { font-size: 96px; font-weight: 700; color: #2f5bd3; line-height: 1; }
+  table { border-collapse: collapse; width: 100%; font-size: 18px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #e3e8ef; vertical-align: top; }
+  th { color: #5b6573; font-weight: 600; }
+  td.yes { color: #1e7a3a; font-weight: 600; }
+  td.no { color: #b3261e; }
+  .flow { display: flex; align-items: stretch; gap: 14px; margin-top: 8px; }
+  .step { flex: 1; border: 1px solid #d8dee8; border-radius: 10px; padding: 18px; background: #f6f8fb; }
+  .step b { display: block; font-size: 20px; margin-bottom: 6px; }
+  .step span { font-size: 16px; color: #3d4652; line-height: 1.4; display: block; }
+  .arrow { align-self: center; font-size: 28px; color: #8a94a3; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.9em; background: #f0f3f7; padding: 1px 6px; border-radius: 4px; }
+  .small { font-size: 16px; }
+</style>
+</head>
+<body>
+
+<section class="slide cover">
+  <h1>Sentry Rewards</h1>
+  <p style="font-size:30px;margin:0 0 40px">Reward campaigns that pay out through on-chain vesting, on Cardano.</p>
+  <p class="muted">Cardano DevX Hackathon, December 2026<br>github.com/renzoruiz98/sentry-rewards</p>
+</section>
+
+<section class="slide">
+  <h2>The gap: incentives are Cardano's weakest DeFi category</h2>
+  <div class="cols">
+    <div>
+      <div class="big">28.8</div>
+      <p class="muted">out of 100 for Incentives in AlphaGrowth's Cardano audit, against 51.3 for the ecosystem overall. It is the lowest of the categories in the hackathon brief.</p>
+    </div>
+    <div>
+      <p>How projects pay rewards today:</p>
+      <ul>
+        <li>Multisend scripts from a team wallet. Rewards unlock at once and are often sold the same day.</li>
+        <li>Claim portals where an operator holds the tokens and keeps the allocation list off-chain.</li>
+        <li>Hand-rolled vesting contracts, each one written and reviewed from scratch.</li>
+      </ul>
+    </div>
+  </div>
+  <span class="brand">Sentry Rewards</span><span class="num">2</span>
+</section>
+
+<section class="slide">
+  <h2>What we built</h2>
+  <p>A sponsor locks a reward budget in a campaign contract. Every allocation it makes becomes a vesting position owned by the participant, enforced by the chain.</p>
+  <div class="cols3" style="margin-top:28px">
+    <div class="box"><h3>Sponsors</h3><p>Create a campaign with a budget, a vesting schedule and a cap per participant. Allocate in batches. Close it and take back what was never allocated.</p></div>
+    <div class="box"><h3>Participants</h3><p>See every allocation in their wallet, how much has vested, and claim it whenever they want. No account, no operator in the middle.</p></div>
+    <div class="box"><h3>Platform</h3><p>Sets the fee, the minimum claim window and a pause switch through a timelocked Settings contract. Earns a fee on every allocation.</p></div>
+  </div>
+  <span class="brand">Sentry Rewards</span><span class="num">3</span>
+</section>
+
+<section class="slide">
+  <h2>How it works</h2>
+  <div class="flow">
+    <div class="step"><b>1. Create</b><span>Sponsor funds the campaign. A one-shot NFT marks the genuine campaign UTxO. Terms are checked: start &lt; end, claim window long enough.</span></div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>2. Allocate</b><span>Each allocation becomes a vesting output with the campaign's schedule. The fee goes to the platform in the same transaction.</span></div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>3. Claim</b><span>Participants claim the vested part at any time, from any CIP-30 wallet.</span></div>
+    <div class="arrow">&rarr;</div>
+    <div class="step"><b>4. Recover</b><span>Only after the claim window ends can the sponsor recover what was left unclaimed.</span></div>
+  </div>
+  <p class="muted" style="margin-top:36px">Our validator (Aiken) governs steps 1, 2 and closing. Vesting and Settings come from IOG's contracts-library and are used unchanged.</p>
+  <span class="brand">Sentry Rewards</span><span class="num">4</span>
+</section>
+
+<section class="slide">
+  <h2>Who pays and how we earn</h2>
+  <div class="cols">
+    <div>
+      <h3>Customers</h3>
+      <ul>
+        <li>Projects launching a token that need community and liquidity rewards without an immediate sell-off.</li>
+        <li>Teams funded by Catalyst or a treasury that pay contributors and ambassadors.</li>
+        <li>Stake pools and DAOs rewarding delegators and members.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Revenue model</h3>
+      <ul>
+        <li>A fee in basis points on every allocation, paid by the sponsor from the campaign budget. Launch rate: 1%.</li>
+        <li>Collected on-chain, in the same transaction. It cannot be skipped or underpaid.</li>
+        <li>No fee on unallocated budget and nothing charged to participants.</li>
+      </ul>
+      <p class="muted small" style="margin-top:20px">Example: a campaign that allocates 500,000 ADA worth of rewards pays 5,000 ADA. Fee changes go through a public timelock, so sponsors see them before they apply.</p>
+    </div>
+  </div>
+  <span class="brand">Sentry Rewards</span><span class="num">5</span>
+</section>
+
+<section class="slide">
+  <h2>Why sponsors and participants can trust it</h2>
+  <div class="cols">
+    <div>
+      <p>The vesting contract does not check a position when it is created. A wrong datum or schedule locks funds forever. Our validator closes that gap:</p>
+      <ul class="small">
+        <li>Every allocation has a valid inline datum and start &lt; end &lt; recovery.</li>
+        <li>A vesting output holds exactly the allocated amount, so nothing vests early.</li>
+        <li>Participants always get the platform's minimum claim window.</li>
+        <li>The schedule cannot change after creation.</li>
+        <li>The budget drops by exactly allocations plus fee.</li>
+        <li>One campaign per transaction; Settings found only by its NFT.</li>
+      </ul>
+    </div>
+    <div>
+      <p>Engineering practice from the first commit:</p>
+      <ul class="small">
+        <li>46 validator tests, 41 of them attacks that must fail, each checked to fail for the intended reason.</li>
+        <li>End-to-end test on a local devnet in every CI run, required to pass.</li>
+        <li>Secret scanning on every commit and in CI, dependency audit, actions pinned by SHA.</li>
+        <li>Written specification with eight invariants, reviewed against the code.</li>
+      </ul>
+    </div>
+  </div>
+  <span class="brand">Sentry Rewards</span><span class="num">6</span>
+</section>
+
+<section class="slide">
+  <h2>Compared with what exists</h2>
+  <table>
+    <tr><th></th><th>Multisend scripts</th><th>Custodial claim portals</th><th>Raw vesting contract</th><th>Sentry Rewards</th></tr>
+    <tr><td>Rewards vest over time</td><td class="no">No</td><td>Sometimes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+    <tr><td>Funds held by a third party</td><td class="yes">No</td><td class="no">Yes</td><td class="yes">No</td><td class="yes">No</td></tr>
+    <tr><td>Lock checked on-chain</td><td>n/a</td><td>n/a</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Guaranteed claim window</td><td>n/a</td><td class="no">Operator decides</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Budget cap per participant</td><td class="no">No</td><td class="no">Off-chain</td><td class="no">No</td><td class="yes">Yes</td></tr>
+    <tr><td>Multisig sponsor</td><td class="no">Manual</td><td class="no">No</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+  </table>
+  <span class="brand">Sentry Rewards</span><span class="num">7</span>
+</section>
+
+<section class="slide">
+  <h2>Status and next steps</h2>
+  <div class="cols">
+    <div>
+      <h3>Working today</h3>
+      <ul class="small">
+        <li>Campaign validator, off-chain library and CLI.</li>
+        <li>Web app for sponsors and participants, started with <code>just frontend</code>.</li>
+        <li>Deployed to preprod; addresses and policy ids in the README.</li>
+        <li>ADA and native-token rewards; key or script sponsors.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Next</h3>
+      <ul class="small">
+        <li>Merkle-proof eligibility, so a campaign can cover thousands of participants who claim their own allocation.</li>
+        <li>Multisig sponsor flow in the web app, using the contracts-library smart wallet.</li>
+        <li>Independent audit, then mainnet with a first set of launch partners.</li>
+        <li>Dashboards for sponsors: claimed vs. vested vs. sold.</li>
+      </ul>
+    </div>
+  </div>
+  <span class="brand">Sentry Rewards</span><span class="num">8</span>
+</section>
+
+<section class="slide cover">
+  <h1>Sentry Rewards</h1>
+  <p style="font-size:28px">Rewards that reach the community, on a schedule the chain enforces.</p>
+  <p class="muted">Code, specification and preprod addresses:<br>github.com/renzoruiz98/sentry-rewards</p>
+  <p class="muted">Built on cardano-init and IOG's contracts-library (Apache-2.0).</p>
+</section>
+
+</body>
+</html>
